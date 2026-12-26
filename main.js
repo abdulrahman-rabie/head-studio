@@ -127,6 +127,7 @@ scene.add(mesh);
 var exportRoot = new THREE.Group();
 exportRoot.name = 'HeadRoot';
 exportRoot.add(mesh);
+scene.add(exportRoot);
 
 var panel = document.getElementById('panel');
 for (var gi2 = 0; gi2 < GROUPS.length; gi2++) {
@@ -227,6 +228,7 @@ setStatus('Ready. Adjust sliders, then tap Download GLB.');
 // small hook so the page can be exercised from the console during checks
 window.__studio = {
   params: params, geometry: geometry, material: material, mesh: mesh,
+  renderer: renderer, scene: scene, camera: camera, controls: controls,
   applyMorphs: applyMorphs, bakeAtlasCanvas: bakeAtlasCanvas, groups: GROUPS,
   checksum: function () {
     var a = geometry.attributes.position.array, s = 0;
