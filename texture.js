@@ -24,6 +24,13 @@ function hairColor(p) {
   return black.map(function (v, i) { return clampByte(v * (1 - c) + blonde[i] * c); });
 }
 
+function beardColor(p) {
+  var c = clamp(p.beard_color == null ? 0.3 : p.beard_color);
+  var black = [26, 20, 15];
+  var brown = [110, 70, 45];
+  return black.map(function (v, i) { return clampByte(v * (1 - c) + brown[i] * c); });
+}
+
 function browColor(p) {
   var c = clamp(p.brow_color == null ? (p.hair_color == null ? 0.3 : p.hair_color) : p.brow_color);
   var black = [26, 20, 15];
@@ -189,7 +196,6 @@ export function bakeAtlasCanvas(params) {
     }
   }
   drawWrinkles(ctx, clamp(params.wrinkles == null ? 0 : params.wrinkles));
-  drawShine(ctx, clamp(params.shine == null ? 0.3 : params.shine));
 
   var hairline = clamp(params.hairline == null ? 0.5 : params.hairline);
   var fade = clamp(params.fade == null ? 0.0 : params.fade);
@@ -197,7 +203,7 @@ export function bakeAtlasCanvas(params) {
   var hairStyle = clamp(params.hair_style == null ? 0.5 : params.hair_style);
   var hairEnd = Math.max(0.05, 0.25 - fade * 0.06) + hairLength * 0.12;
   drawCutoutStrands(ctx, 0.0, hairEnd,
-    clamp(params.hair_volume == null ? 0.5 : params.hair_volume) * (0.5 + 0.5 * hairline),
+    clamp(params.hair_volume == null ? 0.5 : params.hair_volume) * (0.5 + 0.5 * hairline) * (1 - 0.85 * fade),
     hairColor(params), 7, hairStyle);
 
   drawCutoutStrands(ctx, 0.25, 0.35, clamp(params.brow_thickness == null ? 0.5 : params.brow_thickness),
@@ -215,17 +221,18 @@ export function bakeAtlasCanvas(params) {
   if (beard > 0.01) {
     if (beardStyle < 0.4) {
       // chinstrap: only the sides
-      drawCutoutStrands(ctx, beardTop, 0.45, beard, hairColor(params), 99, beardStyle);
-      drawCutoutStrands(ctx, beardTop, 0.55, beard, hairColor(params), 99, beardStyle);
+      drawCutoutStrands(ctx, beardTop, 0.45, beard, beardColor(params), 99, beardStyle);
+      drawCutoutStrands(ctx, beardTop, 0.55, beard, beardColor(params), 99, beardStyle);
     } else {
-      drawCutoutStrands(ctx, beardTop, 1.0, beard, hairColor(params), 99, beardStyle);
+      drawCutoutStrands(ctx, beardTop, 1.0, beard, beardColor(params), 99, beardStyle);
     }
   }
   var moust = clamp(params.moustache == null ? 0.0 : params.moustache);
   if (moust > 0.01) {
     var v0 = 0.68 * SIZE, v1 = 0.75 * SIZE;
     ctx.clearRect(0, v0, SIZE, v1 - v0);
-    drawCutoutStrands(ctx, 0.68, 0.75, moust, hairColor(params), 88, 0.5);
+    drawCutoutStrands(ctx, 0.68, 0.75, moust, beardColor(params), 88, 0.5);
   }
+  drawShine(ctx, clamp(params.shine == null ? 0.3 : params.shine));
   return canvas;
 }
